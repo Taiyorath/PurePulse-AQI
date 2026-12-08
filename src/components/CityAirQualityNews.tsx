@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { RealTimeAPIService } from '../services/RealTimeAPIService';
 
 interface CityAQINews {
@@ -37,9 +37,8 @@ const CityAirQualityNews: React.FC = () => {
   const [error, setError] = useState<string>('');
   const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
   
-  const realTimeAPI = new RealTimeAPIService();
-
-  const fetchAllCitiesData = async () => {
+  const fetchAllCitiesData = useCallback(async () => {
+    const realTimeAPI = new RealTimeAPIService();
     setLoading(true);
     setError('');
     
@@ -57,15 +56,17 @@ const CityAirQualityNews: React.FC = () => {
               timestamp: new Date(response.data.time?.v * 1000 || Date.now()),
               mainPollutant: Object.entries(response.data.iaqi || {})
                 .reduce((acc, [key, value]) => 
-                  (value as any)?.v > (acc.value || 0) ? { name: key.toUpperCase(), value: (value as any).v } : acc,
+                  ((value as { v?: number } | undefined)?.v ?? 0) > (acc.value || 0)
+                    ? { name: key.toUpperCase(), value: (value as { v?: number }).v ?? 0 }
+                    : acc,
                   { name: '', value: 0 }
                 ).name,
-              temperature: (response.data.iaqi as any)?.t?.v,
-              humidity: (response.data.iaqi as any)?.h?.v
+              temperature: (response.data.iaqi as Record<string, { v?: number } | undefined>)?.t?.v,
+              humidity: (response.data.iaqi as Record<string, { v?: number } | undefined>)?.h?.v
             };
           }
           throw new Error('Invalid response');
-        } catch (err) {
+        } catch {
           // Fallback data with simulation
           const baseAQI = Math.floor(80 + Math.random() * 120);
           const aqiStatus = getAQIStatus(baseAQI);
@@ -84,19 +85,19 @@ const CityAirQualityNews: React.FC = () => {
       const results = await Promise.all(cityPromises);
       setCityData(results.sort((a, b) => b.aqi - a.aqi)); // Sort by worst AQI first
       setLastUpdate(new Date());
-    } catch (err) {
+    } catch {
       setError('Failed to fetch city data. Please try again later.');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchAllCitiesData();
     // Refresh every 5 minutes
     const interval = setInterval(fetchAllCitiesData, 300000);
     return () => clearInterval(interval);
-  }, []);
+  }, [fetchAllCitiesData]);
 
   return (
     <div className="min-h-screen bg-gray-100 p-8">

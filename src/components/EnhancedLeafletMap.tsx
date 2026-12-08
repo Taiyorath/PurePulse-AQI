@@ -151,8 +151,9 @@ const RiskZoneOverlay: React.FC<RiskZoneOverlayProps> = ({ spatialRiskMap, opaci
     if (!map || !spatialRiskMap) return;
 
     // Clear existing overlays
-    map.eachLayer((layer: any) => {
-      if (layer.options && layer.options.className === 'risk-zone-overlay') {
+    map.eachLayer((layer) => {
+      const opts = (layer as { options?: { className?: string } }).options;
+      if (opts && opts.className === 'risk-zone-overlay') {
         map.removeLayer(layer);
       }
     });
@@ -164,7 +165,7 @@ const RiskZoneOverlay: React.FC<RiskZoneOverlayProps> = ({ spatialRiskMap, opaci
         [zone.bounds.north, zone.bounds.east]
       );
 
-      const color = getRiskColor(zone.riskLevel, zone.averageAQI);
+      const color = getRiskColor(zone.riskLevel);
       
       const rectangleLayer = rectangle(bounds, {
         fillColor: color,
@@ -210,8 +211,9 @@ const GradientOverlay: React.FC<GradientOverlayProps> = ({ gradientZones }) => {
     if (!map || !gradientZones) return;
 
     // Clear existing gradient overlays
-    map.eachLayer((layer: any) => {
-      if (layer.options && layer.options.className === 'gradient-overlay') {
+    map.eachLayer((layer) => {
+      const opts = (layer as { options?: { className?: string } }).options;
+      if (opts && opts.className === 'gradient-overlay') {
         map.removeLayer(layer);
       }
     });
@@ -241,7 +243,6 @@ const GradientOverlay: React.FC<GradientOverlayProps> = ({ gradientZones }) => {
 const EnhancedLeafletMap: React.FC<EnhancedMapProps> = ({
   stationData,
   spatialRiskMap,
-  showAnimations: _showAnimations = true,
   showGradients = false,
   showRiskZones = true,
   center,
@@ -553,7 +554,7 @@ function getAQIPulseIntensity(aqi: number): number {
   return 10;                      // Intense pulse for hazardous+
 }
 
-function getRiskColor(riskLevel: string, _aqi?: number): string {
+function getRiskColor(riskLevel: string): string {
   const baseOpacity = 0.4;
   switch (riskLevel) {
     case 'safe': return `rgba(0, 228, 0, ${baseOpacity})`;

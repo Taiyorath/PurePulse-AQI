@@ -58,14 +58,7 @@ const SummaryDashboard: React.FC = () => {
 
   // Load and process air quality data
   useEffect(() => {
-    loadDashboardData();
-    
-    // Set up real-time updates every 5 minutes
-    const interval = setInterval(loadDashboardData, 5 * 60 * 1000);
-    return () => clearInterval(interval);
-  }, [selectedTimeframe]);
-
-  const loadDashboardData = async () => {
+    const loadDashboardData = async () => {
     try {
       setLoading(true);
 
@@ -82,7 +75,7 @@ const SummaryDashboard: React.FC = () => {
         so2: Math.floor(Math.random() * 40 + 10),
         co: Math.floor(Math.random() * 30 + 5),
         o3: Math.floor(Math.random() * 80 + 20),
-        timestamp: { toDate: () => new Date() } as any // Mock Firestore Timestamp
+        timestamp: { toDate: () => new Date() } as unknown as HistoricalAQIData['timestamp'] // Mock Firestore Timestamp
       }));
 
       setCurrentData(mockCurrentData);
@@ -101,7 +94,7 @@ const SummaryDashboard: React.FC = () => {
           so2: station.so2 + Math.random() * 10 - 5,
           co: station.co + Math.random() * 8 - 4,
           o3: station.o3 + Math.random() * 25 - 12,
-          timestamp: { toDate: () => new Date(Date.now() - i * 24 * 60 * 60 * 1000) } as any,
+          timestamp: { toDate: () => new Date(Date.now() - i * 24 * 60 * 60 * 1000) } as unknown as HistoricalAQIData['timestamp'],
           lat: station.lat,
           lng: station.lng
         }));
@@ -150,7 +143,15 @@ const SummaryDashboard: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+    };
+
+    loadDashboardData();
+
+    // Set up real-time updates every 5 minutes
+    const interval = setInterval(loadDashboardData, 5 * 60 * 1000);
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedTimeframe]);
 
   const calculateDashboardStats = (
     current: HistoricalAQIData[], 

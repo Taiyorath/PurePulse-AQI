@@ -382,7 +382,7 @@ export class MLForecastingEngine {
     historicalData: HistoricalAQIData[],
     forecastHours: number = 6,
     modelType: 'LSTM' | 'Prophet' | 'ensemble' = 'ensemble'
-  ): Promise<ForecastData & { dataSufficiency: any }> {
+  ): Promise<ForecastData & { dataSufficiency: ReturnType<MLForecastingEngine['evaluateDataSufficiency']> }> {
     // Evaluate data sufficiency first
     const dataSufficiency = this.evaluateDataSufficiency(historicalData);
     

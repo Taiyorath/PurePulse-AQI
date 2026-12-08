@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 
 interface Step1Props {
   name: string;
@@ -17,34 +18,19 @@ interface Step1Props {
   nextStep: () => void;
 }
 
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  background: '#111827',
-  border: '1px solid #1e293b',
-  borderRadius: 10,
-  padding: '12px 14px',
-  color: '#f1f5f9',
-  fontSize: 14,
-  outline: 'none',
-  fontFamily: 'Inter, sans-serif',
-  boxSizing: 'border-box',
-  marginTop: 6,
-  transition: 'all 0.2s',
-};
-
 const labelStyle: React.CSSProperties = {
   display: 'block',
   fontSize: 13,
   fontWeight: 600,
-  color: '#94a3b8',
-  marginBottom: 2,
+  color: 'var(--text-primary)',
+  marginBottom: 6,
 };
 
 const Step1: React.FC<Step1Props> = (props) => {
   const {
     name, setName, age, setAge, city, setCity,
     occupation, setOccupation, healthCondition, setHealthCondition,
-    allergies, setAllergies, nextStep
+    allergies, setAllergies, nextStep,
   } = props;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -54,35 +40,32 @@ const Step1: React.FC<Step1Props> = (props) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: -16 }}
+      initial={{ opacity: 0, x: -12 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 16 }}
-      transition={{ duration: 0.3 }}
+      exit={{ opacity: 0, x: 12 }}
+      transition={{ duration: 0.25 }}
     >
-      <div style={{ marginBottom: 24 }}>
-        <h3 style={{ fontSize: 20, fontWeight: 800, color: '#f1f5f9', marginBottom: 4, letterSpacing: '-0.02em' }}>
+      <div style={{ marginBottom: 20 }}>
+        <h3 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
           Personal Details
         </h3>
-        <p style={{ fontSize: 13, color: '#64748b' }}>
-          Let's start with your basic information to personalize air quality alerts.
+        <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0 }}>
+          Tell us about yourself to tailor hyperlocal air quality & respiratory alerts.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {/* Name & Age Row */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px', gap: 14 }}>
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_116px] gap-3.5">
           <div>
             <label htmlFor="name" style={labelStyle}>Full Name *</label>
             <input
               type="text"
               id="name"
+              className="input-clean"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
               placeholder="e.g. Likhith Mr"
-              style={inputStyle}
-              onFocus={(e) => (e.target.style.borderColor = '#06b6d4')}
-              onBlur={(e) => (e.target.style.borderColor = '#1e293b')}
             />
           </div>
           <div>
@@ -90,61 +73,51 @@ const Step1: React.FC<Step1Props> = (props) => {
             <input
               type="number"
               id="age"
+              className="input-clean"
               value={age}
               onChange={(e) => setAge(e.target.value)}
               required
               min="1"
               max="120"
               placeholder="25"
-              style={inputStyle}
-              onFocus={(e) => (e.target.style.borderColor = '#06b6d4')}
-              onBlur={(e) => (e.target.style.borderColor = '#1e293b')}
             />
           </div>
         </div>
 
-        {/* City */}
         <div>
           <label htmlFor="city" style={labelStyle}>Your City / Primary Location *</label>
           <input
             type="text"
             id="city"
+            className="input-clean"
             value={city}
             onChange={(e) => setCity(e.target.value)}
             required
             placeholder="e.g. Mysuru, Bengaluru, Pune"
-            style={inputStyle}
-            onFocus={(e) => (e.target.style.borderColor = '#06b6d4')}
-            onBlur={(e) => (e.target.style.borderColor = '#1e293b')}
           />
         </div>
 
-        {/* Occupation */}
         <div>
           <label htmlFor="occupation" style={labelStyle}>Primary Occupation *</label>
           <input
             type="text"
             id="occupation"
+            className="input-clean"
             value={occupation}
             onChange={(e) => setOccupation(e.target.value)}
             required
-            placeholder="e.g., Software Engineer, Student, Homemaker"
-            style={inputStyle}
-            onFocus={(e) => (e.target.style.borderColor = '#06b6d4')}
-            onBlur={(e) => (e.target.style.borderColor = '#1e293b')}
+            placeholder="e.g. Software Engineer, Student, Homemaker"
           />
         </div>
 
-        {/* Pre-existing Health Conditions */}
         <div>
           <label htmlFor="health" style={labelStyle}>Pre-existing Respiratory / Health Conditions</label>
           <select
             id="health"
+            className="input-clean"
             value={healthCondition}
             onChange={(e) => setHealthCondition(e.target.value)}
-            style={{ ...inputStyle, cursor: 'pointer' }}
-            onFocus={(e) => (e.target.style.borderColor = '#06b6d4')}
-            onBlur={(e) => (e.target.style.borderColor = '#1e293b')}
+            style={{ cursor: 'pointer' }}
           >
             <option value="None">None (Healthy)</option>
             <option value="Asthma">Asthma</option>
@@ -156,41 +129,22 @@ const Step1: React.FC<Step1Props> = (props) => {
           </select>
         </div>
 
-        {/* Specific Allergies */}
         <div>
           <label htmlFor="allergies" style={labelStyle}>Specific Allergies (Optional)</label>
           <input
             type="text"
             id="allergies"
+            className="input-clean"
             value={allergies}
             onChange={(e) => setAllergies(e.target.value)}
             placeholder="e.g. Dust mites, grass pollen, smog"
-            style={inputStyle}
-            onFocus={(e) => (e.target.style.borderColor = '#06b6d4')}
-            onBlur={(e) => (e.target.style.borderColor = '#1e293b')}
           />
         </div>
 
-        {/* Next Button */}
-        <div style={{ paddingTop: 12 }}>
-          <button
-            type="submit"
-            style={{
-              width: '100%',
-              padding: '14px 20px',
-              background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
-              border: 'none',
-              borderRadius: 10,
-              color: 'white',
-              fontWeight: 700,
-              fontSize: 15,
-              cursor: 'pointer',
-              boxShadow: '0 8px 24px rgba(6,182,212,0.3)',
-              fontFamily: 'Inter, sans-serif',
-              transition: 'all 0.2s',
-            }}
-          >
-            Continue to Lifestyle Habits →
+        <div style={{ paddingTop: 8 }}>
+          <button type="submit" className="btn-primary" style={{ width: '100%', height: 46 }}>
+            <span>Continue to Lifestyle Habits</span>
+            <ArrowRight size={16} />
           </button>
         </div>
       </form>

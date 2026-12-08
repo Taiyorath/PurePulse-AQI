@@ -9,39 +9,52 @@ import AuthPage from './pages/AuthPage';
 import ProfileSetup from './pages/ProfileSetup/ProfileSetup';
 import Dashboard from './pages/Dashboard';
 import AirQualityHotspotDetection from './components/AirQualityHotspotDetection';
-import SummaryDashboard from './components/SummaryDashboard';
 import RealTimeMLDashboard from './components/RealTimeMLDashboard';
 import AirQualityNews from './components/AirQualityNews';
 import FutureHealthAdvisory from './components/FutureHealthAdvisory';
+import BrandLogo from './components/BrandLogo';
 
 // ── Branded Loading Screen ─────────────────────────────────────────────────
 const LoadingScreen = () => (
-  <div style={{
-    minHeight: '100vh', background: '#060d1b', display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontFamily: 'Inter, sans-serif',
-  }}>
-    <div style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse 70% 50% at 30% 20%, rgba(6,182,212,0.08) 0%, transparent 60%), #060d1b', pointerEvents: 'none' }} />
-    <div style={{ textAlign: 'center', position: 'relative', zIndex: 1 }}>
-      <div style={{ width: 56, height: 56, background: 'linear-gradient(135deg, #06b6d4, #0891b2)', borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', boxShadow: '0 0 40px rgba(6,182,212,0.3)' }}>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
-          <path d="M8 12a4 4 0 0 1 8 0" />
-          <path d="M12 8v4" />
-        </svg>
+  <div
+    className="bg-dot-grid"
+    style={{
+      minHeight: '100vh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 24,
+    }}
+  >
+    <div
+      className="bento-card"
+      style={{
+        padding: '36px 44px',
+        textAlign: 'center',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 14,
+      }}
+    >
+      <BrandLogo size="lg" showText={false} />
+      <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.025em' }}>
+        PurePulse
       </div>
-      <div style={{ fontSize: 20, fontWeight: 800, color: '#f1f5f9', letterSpacing: '-0.02em', marginBottom: 6 }}>PurePulse</div>
-      <div style={{ fontSize: 12, color: '#475569', marginBottom: 28, letterSpacing: '0.04em', textTransform: 'uppercase', fontWeight: 600 }}>Hyperlocal AQI Monitor</div>
-      <div style={{ display: 'flex', gap: 6, justifyContent: 'center' }}>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 600 }}>
+        Hyperlocal AQI & Health AI
+      </div>
+      <div style={{ display: 'flex', gap: 6, justifyContent: 'center', marginTop: 6 }}>
         {[0, 1, 2].map(i => (
           <div key={i} style={{
-            width: 6, height: 6, borderRadius: '50%', background: '#06b6d4',
+            width: 7, height: 7, borderRadius: '50%', background: i === 0 ? '#19B5FE' : '#1E78FF',
             animation: `bounce 1.2s ease-in-out ${i * 0.2}s infinite`,
           }} />
         ))}
       </div>
       <style>{`
         @keyframes bounce {
-          0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+          0%, 80%, 100% { transform: scale(0.6); opacity: 0.35; }
           40% { transform: scale(1); opacity: 1; }
         }
       `}</style>
@@ -49,8 +62,24 @@ const LoadingScreen = () => (
   </div>
 );
 
+export interface AppUserProfile {
+  name: string;
+  age: number;
+  city: string;
+  healthCondition: string;
+  allergies: string;
+  morningWalk: string;
+  morningWalkTime: string;
+  eveningWalk: string;
+  eveningWalkTime: string;
+  sensitiveToDust: string;
+  travelFrequency: string;
+  indoorAirPurifier: string;
+  occupation: string;
+}
+
 // ── Protected Route ───────────────────────────────────────────────────────────
-const ProtectedRoute: React.FC<{ user: User | null; userProfile: any | null; loading: boolean }> = ({ user, userProfile, loading }) => {
+const ProtectedRoute: React.FC<{ user: User | null; userProfile: AppUserProfile | null; loading: boolean }> = ({ user, userProfile, loading }) => {
   if (loading) return <LoadingScreen />;
   if (!user) return <Navigate to="/login" replace />;
   if (!userProfile) return <Navigate to="/complete-profile" replace />;
@@ -60,14 +89,14 @@ const ProtectedRoute: React.FC<{ user: User | null; userProfile: any | null; loa
 // ── App ───────────────────────────────────────────────────────────────────────
 const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
-  const [userProfile, setUserProfile] = useState<any | null>(null);
+  const [userProfile, setUserProfile] = useState<AppUserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
 
   const fetchUserProfile = async (currentUser: User) => {
     const docRef = doc(db, 'users', currentUser.uid);
     const docSnap = await getDoc(docRef);
-    setUserProfile(docSnap.exists() ? docSnap.data() : null);
+    setUserProfile(docSnap.exists() ? (docSnap.data() as AppUserProfile) : null);
   };
 
   useEffect(() => {
@@ -114,7 +143,7 @@ const App: React.FC = () => {
 
       {/* Protected routes */}
       <Route element={<ProtectedRoute user={user} userProfile={userProfile} loading={loading} />}>
-        <Route path="/" element={<Dashboard user={user!} profile={userProfile} />} />
+        <Route path="/" element={<Dashboard user={user!} profile={userProfile!} />} />
       </Route>
 
       {/* Air Quality routes */}

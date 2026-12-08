@@ -37,13 +37,13 @@ const UserInfoForm: React.FC<UserInfoFormProps> = ({ user }) => {
   const [city, setCity] = useState('');
   const [healthCondition, setHealthCondition] = useState('None');
   const [allergies, setAllergies] = useState('');
-  const [morningWalk, setMorningWalk] = useState('No');
-  const [morningWalkTime, setMorningWalkTime] = useState('');
-  const [eveningWalk, setEveningWalk] = useState('No');
-  const [eveningWalkTime, setEveningWalkTime] = useState('');
-  const [sensitiveToDust, setSensitiveToDust] = useState('No');
-  const [travelFrequency, setTravelFrequency] = useState('Rarely');
-  const [indoorAirPurifier, setIndoorAirPurifier] = useState('No');
+  const [morningWalk] = useState('No');
+  const [morningWalkTime] = useState('');
+  const [eveningWalk] = useState('No');
+  const [eveningWalkTime] = useState('');
+  const [sensitiveToDust] = useState('No');
+  const [travelFrequency] = useState('Rarely');
+  const [indoorAirPurifier] = useState('No');
   const [occupation, setOccupation] = useState('');
 
   const [error, setError] = useState('');

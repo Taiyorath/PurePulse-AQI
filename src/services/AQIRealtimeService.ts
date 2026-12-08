@@ -90,12 +90,16 @@ export async function getCityFromIP(): Promise<string | null> {
     const res = await fetch('http://ip-api.com/json/?fields=status,city');
     const json = await res.json();
     if (json.status === 'success' && json.city) return json.city;
-  } catch {}
+  } catch {
+    // Primary IP service unavailable
+  }
   try {
     const res2 = await fetch('https://ipapi.co/json/');
     const json2 = await res2.json();
     if (json2.city) return json2.city;
-  } catch {}
+  } catch {
+    // Secondary IP service unavailable
+  }
   return null;
 }
 
@@ -162,9 +166,9 @@ export async function searchAQICities(query: string): Promise<Array<{ name: stri
     const res = await fetch(`${AQICN_BASE}/search/?token=${AQICN_TOKEN}&keyword=${encodeURIComponent(query)}`);
     const json = await res.json();
     if (json.status !== 'ok' || !Array.isArray(json.data)) return [];
-    return json.data.map((item: any) => ({
+    return (json.data as Array<{ station?: { name?: string }; name?: string; aqi: string | number; uid: number }>).map((item) => ({
       name: item.station?.name || item.name || 'Unknown',
-      aqi: item.aqi,
+      aqi: String(item.aqi ?? ''),
       uid: item.uid,
     }));
   } catch {
@@ -175,15 +179,24 @@ export async function searchAQICities(query: string): Promise<Array<{ name: stri
 /**
  * Parse raw AQICN response into typed AQIData
  */
-function parseAQIResponse(data: any): AQIData {
+interface AQICNData {
+  aqi: number | string;
+  dominentpol?: string;
+  time?: { s?: string };
+  city?: { name?: string; geo?: [number, number] };
+  iaqi?: Record<string, { v?: number } | undefined>;
+  forecast?: { daily?: { pm25?: Array<{ avg?: number }> } };
+}
+
+function parseAQIResponse(data: AQICNData): AQIData {
   const iaqi = data.iaqi || {};
   const forecast = data.forecast?.daily?.pm25 || [];
 
   // Build 24h forecast array (next 7 days averages mapped to numbers)
-  const forecast24h: number[] = forecast.slice(0, 7).map((d: any) => d.avg ?? 0);
+  const forecast24h: number[] = forecast.slice(0, 7).map((d) => d.avg ?? 0);
 
   return {
-    aqi:              typeof data.aqi === 'number' ? data.aqi : parseInt(data.aqi) || 0,
+    aqi:              typeof data.aqi === 'number' ? data.aqi : parseInt(String(data.aqi || 0), 10) || 0,
     city:             data.city?.name || 'Unknown',
     stationName:      data.city?.name || 'Unknown',
     dominentPollutant: data.dominentpol || 'pm25',

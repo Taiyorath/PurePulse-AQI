@@ -1,6 +1,6 @@
 // Real-time ML Services with advanced capabilities
 import { MLForecastingEngine } from './MLForecastingEngine';
-import { FirebaseAQIService } from './FirebaseAQIService';
+import { FirebaseAQIService, type HistoricalAQIData } from './FirebaseAQIService';
 
 interface AnomalyAlert {
   stationName: string;
@@ -32,7 +32,7 @@ export class RealTimeMLServices {
   private anomalyThresholds: Map<string, { mean: number; std: number }> = new Map();
   
   // Event listeners for real-time updates
-  private dataUpdateListeners: ((data: any) => void)[] = [];
+  private dataUpdateListeners: ((data: unknown) => void)[] = [];
   private anomalyListeners: ((alert: AnomalyAlert) => void)[] = [];
   private riskScoreListeners: ((score: RiskScore) => void)[] = [];
 
@@ -42,7 +42,7 @@ export class RealTimeMLServices {
   }
 
   // Event subscription methods
-  onDataUpdate(callback: (data: any) => void) {
+  onDataUpdate(callback: (data: unknown) => void) {
     this.dataUpdateListeners.push(callback);
   }
 
@@ -92,8 +92,7 @@ export class RealTimeMLServices {
   calculateRiskScore(
     stationName: string, 
     currentAQI: number, 
-    predictions: number[], 
-    historicalData: number[]
+    predictions: number[]
   ): RiskScore {
     // Current AQI factor (0-100)
     const currentFactor = Math.min(100, (currentAQI / 300) * 100);
@@ -193,7 +192,7 @@ export class RealTimeMLServices {
     }
     
     // Calculate risk score
-    const riskScore = this.calculateRiskScore(stationName, currentAQI, predictions, updated);
+    const riskScore = this.calculateRiskScore(stationName, currentAQI, predictions);
     this.riskScoreListeners.forEach(listener => listener(riskScore));
     
     // Notify data update listeners
@@ -232,7 +231,7 @@ export class RealTimeMLServices {
         o3: 30,
         timestamp: {
           toMillis: () => Date.now() - (historicalData.length - index) * 3600000 // Hours ago
-        } as any,
+        } as unknown as HistoricalAQIData['timestamp'],
         lat: 28.6,
         lng: 77.2
       }));

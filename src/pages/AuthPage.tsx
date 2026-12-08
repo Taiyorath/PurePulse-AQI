@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Check, Clock, ShieldCheck, Sparkles, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { auth, googleProvider, sendEmailVerification } from '../firebase/config';
 import {
   createUserWithEmailAndPassword,
@@ -7,23 +8,17 @@ import {
   signInWithPopup,
 } from 'firebase/auth';
 import { FirebaseError } from 'firebase/app';
-
+import BrandLogo from '../components/BrandLogo';
+import ThemeToggle from '../components/ThemeToggle';
+import { useTheme } from '../hooks/useTheme';
 
 interface AuthPageProps {
   error: string;
   setError: (error: string) => void;
 }
 
-// Animated stat that cycles through real-looking AQI values
-const LiveAQIStat: React.FC<{ city: string; aqi: number; color: string; label: string }> = ({ city, aqi, color, label }) => (
-  <div style={{ background: '#111827', border: '1px solid #1e293b', borderRadius: 12, padding: '12px 14px', minWidth: 120, boxShadow: '0 4px 14px rgba(0,0,0,0.3)' }}>
-    <div style={{ fontSize: 11, color: '#94a3b8', marginBottom: 4, fontWeight: 600 }}>{city}</div>
-    <div style={{ fontSize: 26, fontWeight: 900, color, lineHeight: 1, marginBottom: 4 }}>{aqi}</div>
-    <div style={{ fontSize: 10, color, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</div>
-  </div>
-);
-
 const AuthPage: React.FC<AuthPageProps> = ({ error, setError }) => {
+  const { isLight } = useTheme();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -55,13 +50,13 @@ const AuthPage: React.FC<AuthPageProps> = ({ error, setError }) => {
     } catch (err) {
       if (err instanceof FirebaseError) {
         const messages: Record<string, string> = {
-          'auth/user-not-found':         'No account found with this email.',
-          'auth/wrong-password':          'Incorrect password.',
-          'auth/email-already-in-use':    'This email is already in use.',
-          'auth/invalid-email':           'Invalid email format.',
-          'auth/weak-password':           'Password must be at least 6 characters.',
-          'auth/invalid-credential':      'Invalid email or password.',
-          'auth/too-many-requests':       'Too many attempts. Please try again later.',
+          'auth/user-not-found': 'No account found with this email.',
+          'auth/wrong-password': 'Incorrect password.',
+          'auth/email-already-in-use': 'This email is already in use.',
+          'auth/invalid-email': 'Invalid email format.',
+          'auth/weak-password': 'Password must be at least 6 characters.',
+          'auth/invalid-credential': 'Invalid email or password.',
+          'auth/too-many-requests': 'Too many attempts. Please try again later.',
         };
         setError(messages[err.code] || 'An error occurred. Please try again.');
       } else {
@@ -77,12 +72,9 @@ const AuthPage: React.FC<AuthPageProps> = ({ error, setError }) => {
     setIsGoogleLoading(true);
     try {
       await signInWithPopup(auth, googleProvider);
-      // onAuthStateChanged in App.tsx will handle navigation
     } catch (err) {
-      if (err instanceof FirebaseError) {
-        if (err.code !== 'auth/popup-closed-by-user') {
-          setError('Google sign-in failed. Please try again.');
-        }
+      if (err instanceof FirebaseError && err.code !== 'auth/popup-closed-by-user') {
+        setError('Google sign-in failed. Please try again.');
       }
     } finally {
       setIsGoogleLoading(false);
@@ -97,147 +89,350 @@ const AuthPage: React.FC<AuthPageProps> = ({ error, setError }) => {
     setPassword('');
   };
 
+  const cityRows = [
+    { city: 'Mysuru', aqi: 42, pct: 24, color: '#10B981', tag: 'Good', badgeBg: '#ECFDF5', badgeColor: '#059669' },
+    { city: 'Bangalore', aqi: 68, pct: 42, color: '#19B5FE', tag: 'Moderate', badgeBg: '#E0F2FE', badgeColor: '#0284C7' },
+    { city: 'Mumbai', aqi: 114, pct: 64, color: '#F59E0B', tag: 'Sensitive', badgeBg: '#FEF3C7', badgeColor: '#D97706' },
+    { city: 'Delhi', aqi: 178, pct: 86, color: '#EF4444', tag: 'Unhealthy', badgeBg: '#FEF2F2', badgeColor: '#DC2626' },
+  ];
+
   return (
-    <div style={{ minHeight: '100vh', background: '#060d1b', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', fontFamily: 'Inter, sans-serif' }}>
-      {/* Background */}
-      <div style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse 80% 50% at 20% 10%, rgba(6,182,212,0.08) 0%, transparent 60%), radial-gradient(ellipse 60% 40% at 80% 80%, rgba(129,140,248,0.06) 0%, transparent 60%), #060d1b', pointerEvents: 'none' }} />
+    <div
+      className="bg-dot-grid"
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        padding: '16px',
+      }}
+    >
+      {/* Top Floating Nav Bar (Image 1 inspired) */}
+      <header
+        className="bento-card px-3.5 py-2.5 sm:px-5 sm:py-3"
+        style={{
+          maxWidth: 1120,
+          width: '100%',
+          margin: '0 auto 16px',
+          borderRadius: 18,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+        }}
+      >
+        <BrandLogo size="sm" subtitle="Hyperlocal AQI AI" />
 
-      <div style={{ width: '100%', maxWidth: 1000, display: 'flex', borderRadius: 24, overflow: 'hidden', border: '1px solid #1e293b', boxShadow: '0 40px 80px -20px rgba(0,0,0,0.8)', position: 'relative', zIndex: 1 }}>
+        <div className="hidden md:flex" style={{ alignItems: 'center', gap: 24, fontSize: 13.5, fontWeight: 500, color: 'var(--text-secondary)' }}>
+          <span>Live Sensors</span>
+          <span>ML Forecasting</span>
+          <span>GIS Hotspots</span>
+          <span>Health AI</span>
+        </div>
 
-        {/* ── LEFT PANEL (HERO SHOWCASE) ────────────────────────────────────── */}
-        <div className="hidden lg:flex" style={{ width: '52%', background: 'linear-gradient(135deg, #0d1529 0%, #060d1b 100%)', flexDirection: 'column', padding: '40px 36px', position: 'relative', overflowY: 'auto' }}>
-          {/* Glow orb */}
-          <div style={{ position: 'absolute', top: -80, right: -80, width: 300, height: 300, background: 'radial-gradient(circle, rgba(6,182,212,0.15), transparent 70%)', pointerEvents: 'none' }} />
-          <div style={{ position: 'absolute', bottom: -60, left: -60, width: 200, height: 200, background: 'radial-gradient(circle, rgba(129,140,248,0.1), transparent 70%)', pointerEvents: 'none' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => switchMode(!isLogin)}
+            className="btn-secondary"
+            style={{ height: 36, padding: '0 14px', fontSize: 13 }}
+          >
+            {isLogin ? 'Create account' : 'Sign in'}
+          </button>
+        </div>
+      </header>
 
-          {/* Brand Logo & Name */}
-          <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4 }}>
-              <img
-                src="/assets/purepulse_logo.png"
-                alt="PurePulse Logo"
-                style={{ width: 44, height: 44, borderRadius: 12, objectFit: 'cover', filter: 'drop-shadow(0 0 12px rgba(6,182,212,0.5))' }}
-              />
-              <div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: '#f1f5f9', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 8 }}>
-                  PurePulse
-                  <span className="badge badge-cyan" style={{ fontSize: 10, padding: '2px 8px' }}>v2.5 AI</span>
-                </div>
-                <div style={{ fontSize: 10, color: '#06b6d4', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>INFOTHON 2025</div>
+      {/* Main Content Container */}
+      <div
+        style={{
+          flex: 1,
+          maxWidth: 1120,
+          width: '100%',
+          margin: '0 auto',
+        }}
+        className="grid grid-cols-1 lg:grid-cols-[1.2fr_430px] gap-6 items-center"
+      >
+        {/* ── LEFT: CHRONOTASK-INSPIRED SHOWCASE ─────────────────────────────── */}
+        <div
+          className="bento-card bg-dot-grid p-5 sm:p-7"
+          style={{
+            position: 'relative',
+            overflow: 'hidden',
+            borderRadius: 24,
+          }}
+        >
+          {/* Floating Yellow Sticky Note (top-left) */}
+          <motion.div
+            initial={{ opacity: 0, y: -12, rotate: -4 }}
+            animate={{ opacity: 1, y: 0, rotate: -3 }}
+            transition={{ duration: 0.6 }}
+            className="hidden sm:block"
+            style={{
+              position: 'absolute',
+              top: 24,
+              left: 24,
+              width: 176,
+              background: isLight ? '#FEF08A' : '#423815',
+              color: isLight ? '#1F2937' : '#FEF3C7',
+              padding: '16px 14px 14px',
+              borderRadius: 12,
+              boxShadow: '0 14px 28px -8px rgba(15, 23, 42, 0.14)',
+              border: isLight ? '1px solid #FDE047' : '1px solid #715D1B',
+              fontSize: 11.5,
+              lineHeight: 1.45,
+              fontWeight: 600,
+            }}
+          >
+            <div
+              style={{
+                width: 9,
+                height: 9,
+                borderRadius: '50%',
+                background: '#EF4444',
+                margin: '-6px auto 8px',
+                boxShadow: '0 2px 4px rgba(239,68,68,0.4)',
+              }}
+            />
+            Track PM2.5 spikes, check morning walk safety & get personalized asthma alerts.
+            <div
+              style={{
+                position: 'absolute',
+                bottom: -14,
+                right: 12,
+                width: 34,
+                height: 34,
+                borderRadius: 10,
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border)',
+                boxShadow: '0 8px 18px rgba(15,23,42,0.12)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <div
+                style={{
+                  width: 20,
+                  height: 20,
+                  borderRadius: 6,
+                  background: '#1E78FF',
+                  color: '#fff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Check size={12} strokeWidth={3} />
               </div>
             </div>
           </motion.div>
 
-          {/* Main Heading & Hero Description */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7 }} style={{ marginTop: 24, marginBottom: 24, flex: 1 }}>
-            <h1 style={{ fontSize: 26, fontWeight: 900, color: '#f1f5f9', lineHeight: 1.2, marginBottom: 10, letterSpacing: '-0.02em' }}>
-              Hyperlocal Air Quality
+          {/* Floating Clock/Alert Tile (top-right) */}
+          <motion.div
+            initial={{ opacity: 0, y: -12, rotate: 4 }}
+            animate={{ opacity: 1, y: 0, rotate: 3 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="hidden sm:flex bento-card"
+            style={{
+              position: 'absolute',
+              top: 26,
+              right: 24,
+              padding: '12px 14px',
+              borderRadius: 16,
+              alignItems: 'center',
+              gap: 10,
+              boxShadow: 'var(--shadow-float)',
+            }}
+          >
+            <div
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 10,
+                background: isLight ? '#F1F3F6' : '#1E2534',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#111827',
+              }}
+            >
+              <Clock size={17} style={{ color: 'var(--text-primary)' }} />
+            </div>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-primary)' }}>Live Feed</div>
+              <div
+                className="tabular-nums"
+                style={{
+                  fontSize: 11,
+                  fontWeight: 600,
+                  color: '#0284C7',
+                  background: isLight ? '#E0F2FE' : 'rgba(14,165,233,0.16)',
+                  padding: '2px 7px',
+                  borderRadius: 6,
+                  marginTop: 2,
+                }}
+              >
+                {currentTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} IST
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Center Hero */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55 }}
+            className="pt-2 pb-5 sm:pt-14 sm:pb-7"
+            style={{
+              textAlign: 'center',
+              maxWidth: 500,
+              margin: '0 auto',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
+              <BrandLogo size="lg" showText={false} />
+            </div>
+
+            <h1
+              style={{
+                fontSize: 'clamp(30px, 3.6vw, 42px)',
+                fontWeight: 700,
+                lineHeight: 1.12,
+                letterSpacing: '-0.035em',
+                marginBottom: 12,
+                color: 'var(--text-primary)',
+              }}
+            >
+              Breathe smart, track air
               <br />
-              <span style={{ background: 'linear-gradient(135deg, #06b6d4, #38bdf8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-                Monitor & AI Engine
-              </span>
+              <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>all in one place</span>
             </h1>
-            <p style={{ color: '#94a3b8', fontSize: 13, lineHeight: 1.6, marginBottom: 18 }}>
-              IoT + Government API pipeline delivering real-time AQI data with ML-based 24-hr forecasting and AI-driven personalized health alerts.
+
+            <p style={{ fontSize: 14.5, color: 'var(--text-secondary)', marginBottom: 18 }}>
+              Hyperlocal IoT + Government API air quality intelligence with 24-hr ML forecasts and tailored health advisories.
             </p>
 
-            {/* Hero Graphic Card */}
-            <div style={{ position: 'relative', height: 140, borderRadius: 14, overflow: 'hidden', border: '1px solid #1e293b', marginBottom: 20, boxShadow: '0 12px 30px rgba(0,0,0,0.5)' }}>
-              <img
-                src="/assets/hero_air_quality.png"
-                alt="Air Quality Visualization"
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              />
-              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(13,21,41,0.7) 0%, transparent 100%)' }} />
-              <div style={{ position: 'absolute', bottom: 10, left: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span className="badge badge-cyan live-pulse" style={{ fontSize: 10 }}>📡 14,872 Active IoT Sensors</span>
-              </div>
-            </div>
-
-            {/* Tech Tags */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 24 }}>
-              {['IoT Sensors', 'Govt APIs', 'Python ML', 'ML Forecasting', 'AI Health Alerts'].map((tag) => (
-                <span key={tag} style={{ fontSize: 11, padding: '4px 10px', background: '#111827', border: '1px solid #1e293b', borderRadius: 8, color: '#cbd5e1', fontWeight: 600 }}>
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            {/* Live AQI Stats Grid */}
-            <div style={{ marginBottom: 24 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                <div className="live-pulse" style={{ fontSize: 12, color: '#06b6d4', fontWeight: 700, letterSpacing: '0.02em', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span>🟢</span> Real-time Global/Govt AQI
-                </div>
-                <span style={{ fontSize: 11, color: '#64748b' }}>{currentTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} IST</span>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                <LiveAQIStat city="Your Location" aqi={65} color="#22c55e" label="LIVE GPS / IP" />
-                <LiveAQIStat city="Bangalore" aqi={62} color="#eab308" label="MODERATE" />
-                <LiveAQIStat city="Mumbai" aqi={114} color="#f97316" label="SENSITIVE" />
-                <LiveAQIStat city="Delhi" aqi={178} color="#ef4444" label="UNHEALTHY" />
-              </div>
-            </div>
-
-            {/* Feature List */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {[
-                { icon: '🛰️', text: 'Real-time data from CPCB & OpenAQ government stations' },
-                { icon: '🧠', text: 'ML model: 24-hr AQI forecasting with temporal patterns' },
-                { icon: '💊', text: 'Personalized alerts for Asthma, COPD & elderly profiles' },
-                { icon: '📍', text: 'Hyperlocal detection via GPS + nearest IoT sensor' },
-              ].map((item) => (
-                <div key={item.text} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: '#111827', borderRadius: 10, border: '1px solid #1e293b' }}>
-                  <span style={{ fontSize: 15, flexShrink: 0 }}>{item.icon}</span>
-                  <span style={{ fontSize: 12, color: '#cbd5e1', fontWeight: 500, lineHeight: 1.4 }}>{item.text}</span>
-                </div>
-              ))}
+            <div style={{ display: 'inline-flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+              <span className="badge badge-cyan">14,872+ Sensors</span>
+              <span className="badge badge-blue">24h ML Forecast</span>
+              <span className="badge badge-green">Asthma & COPD AI</span>
             </div>
           </motion.div>
 
-          {/* Footer */}
-          <div style={{ fontSize: 11, color: '#64748b', borderTop: '1px solid #1e293b', paddingTop: 14, marginTop: 12 }}>
-            Built for Infothon Hackathon · Open-source · MIT License
+          {/* Bottom Tactile Bento Cards (Image 1 & 2 inspired) */}
+          <div className="grid grid-cols-1 sm:grid-cols-[1.25fr_0.75fr] gap-3.5">
+            {/* Today's Air Card */}
+            <div className="bento-card" style={{ padding: '16px 18px', borderRadius: 20 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                <span style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-primary)' }}>Today&apos;s Air Quality</span>
+                <span className="live-pulse" style={{ fontSize: 11, fontWeight: 600, color: '#10B981' }}>Live</span>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {cityRows.map((row) => (
+                  <div key={row.city} className="grid grid-cols-[68px_1fr_34px] sm:grid-cols-[76px_1fr_38px] items-center gap-2.5">
+                    <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)' }}>{row.city}</span>
+                    <div className="progress-bar" style={{ height: 7 }}>
+                      <div className="progress-fill" style={{ width: `${row.pct}%`, background: row.color }} />
+                    </div>
+                    <span className="tabular-nums" style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', textAlign: 'right' }}>
+                      {row.aqi}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Model Accuracy Ring Card (Image 2 "75%" card inspired) */}
+            <div
+              className="bento-card"
+              style={{
+                padding: '16px',
+                borderRadius: 20,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textAlign: 'center',
+              }}
+            >
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 10 }}>
+                ML Accuracy
+              </div>
+              <div style={{ position: 'relative', width: 78, height: 78 }}>
+                <svg width="78" height="78" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="var(--bg-muted)" strokeWidth="9" />
+                  <circle
+                    cx="40"
+                    cy="40"
+                    r="32"
+                    fill="none"
+                    stroke="#F59E0B"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                    strokeDasharray={2 * Math.PI * 32}
+                    strokeDashoffset={2 * Math.PI * 32 * 0.13}
+                    transform="rotate(-90 40 40)"
+                  />
+                </svg>
+                <div
+                  className="tabular-nums"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 16,
+                    fontWeight: 800,
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  87%
+                </div>
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 8, fontWeight: 500 }}>
+                6-hr Forecast Confidence
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* ── RIGHT PANEL ───────────────────────────────────── */}
-        <div style={{ flex: 1, background: '#0d1529', padding: '48px 40px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-
-          {/* Mobile brand */}
-          <div className="flex lg:hidden" style={{ marginBottom: 28 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <img src="/assets/purepulse_logo.png" alt="PurePulse Logo" style={{ width: 36, height: 36, borderRadius: 10, filter: 'drop-shadow(0 0 8px rgba(6,182,212,0.4))' }} />
-              <div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: '#f1f5f9' }}>PurePulse</div>
-                <div style={{ fontSize: 9, color: '#06b6d4', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>INFOTHON 2025</div>
-              </div>
-            </div>
-          </div>
-
+        {/* ── RIGHT: CLEAN AUTH CARD ────────────────────────────────────────── */}
+        <div
+          className="bento-card w-full max-w-[440px] mx-auto lg:max-w-none p-5 sm:p-7"
+          style={{
+            borderRadius: 24,
+            boxShadow: 'var(--shadow-float)',
+          }}
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={isLogin ? 'login' : 'signup'}
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              transition={{ duration: 0.25 }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.22 }}
             >
-              {/* Heading */}
-              <div style={{ marginBottom: 32 }}>
-                <h2 style={{ fontSize: 26, fontWeight: 800, color: '#f1f5f9', marginBottom: 6, letterSpacing: '-0.02em' }}>
-                  {isLogin ? 'Welcome back' : 'Create account'}
+              <div style={{ marginBottom: 26 }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 12 }} className="badge badge-blue">
+                  <Sparkles size={12} />
+                  <span>{isLogin ? 'PurePulse Workspace' : 'Free Health Account'}</span>
+                </div>
+                <h2 style={{ fontSize: 26, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
+                  {isLogin ? 'Welcome back' : 'Create your account'}
                 </h2>
-                <p style={{ fontSize: 14, color: '#64748b' }}>
+                <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: 0 }}>
                   {isLogin
-                    ? 'Sign in to your AQI monitoring dashboard'
-                    : 'Start monitoring air quality for your health profile'}
+                    ? 'Sign in to access your real-time AQI & health dashboard.'
+                    : 'Set up your personal air quality and respiratory alert profile.'}
                 </p>
               </div>
 
               {/* Google Sign In */}
               <button
                 id="google-signin-btn"
+                type="button"
                 className="btn-google"
                 onClick={handleGoogleSignIn}
                 disabled={isGoogleLoading}
@@ -253,22 +448,20 @@ const AuthPage: React.FC<AuthPageProps> = ({ error, setError }) => {
                     <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                   </svg>
                 )}
-                {isGoogleLoading ? 'Signing in...' : 'Continue with Google'}
+                <span>{isGoogleLoading ? 'Signing in...' : 'Continue with Google'}</span>
               </button>
 
-              {/* Divider */}
-              <div className="divider" style={{ marginBottom: 20, fontSize: 12, color: '#334155' }}>or</div>
+              <div className="divider" style={{ marginBottom: 20 }}>or continue with email</div>
 
-              {/* Form */}
               <form onSubmit={handleAuthAction}>
                 <div style={{ marginBottom: 14 }}>
-                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#94a3b8', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 6 }}>
                     Email address
                   </label>
                   <input
                     id="auth-email"
                     type="email"
-                    className="input-dark"
+                    className="input-clean"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
@@ -277,15 +470,15 @@ const AuthPage: React.FC<AuthPageProps> = ({ error, setError }) => {
                   />
                 </div>
 
-                <div style={{ marginBottom: 20 }}>
-                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#94a3b8', marginBottom: 6 }}>
+                <div style={{ marginBottom: 18 }}>
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 6 }}>
                     Password
                   </label>
                   <div style={{ position: 'relative' }}>
                     <input
                       id="auth-password"
                       type={showPassword ? 'text' : 'password'}
-                      className="input-dark"
+                      className="input-clean"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder={isLogin ? 'Enter your password' : 'Min. 6 characters'}
@@ -296,29 +489,61 @@ const AuthPage: React.FC<AuthPageProps> = ({ error, setError }) => {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#475569' }}
+                      style={{
+                        position: 'absolute',
+                        right: 12,
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        color: 'var(--text-muted)',
+                        display: 'flex',
+                        alignItems: 'center',
+                      }}
                     >
-                      {showPassword ? (
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-                      ) : (
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                      )}
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
                 </div>
 
-                {/* Messages */}
                 <AnimatePresence>
                   {message && (
-                    <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                      style={{ padding: '10px 14px', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 8, fontSize: 13, color: '#22c55e', marginBottom: 14 }}>
-                      ✅ {message}
+                    <motion.div
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      style={{
+                        padding: '10px 14px',
+                        background: isLight ? '#ECFDF5' : 'rgba(16,185,129,0.14)',
+                        border: '1px solid #A7F3D0',
+                        borderRadius: 12,
+                        fontSize: 13,
+                        color: '#059669',
+                        fontWeight: 600,
+                        marginBottom: 14,
+                      }}
+                    >
+                      {message}
                     </motion.div>
                   )}
                   {error && (
-                    <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                      style={{ padding: '10px 14px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 8, fontSize: 13, color: '#ef4444', marginBottom: 14 }}>
-                      ⚠️ {error}
+                    <motion.div
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      style={{
+                        padding: '10px 14px',
+                        background: isLight ? '#FEF2F2' : 'rgba(239,68,68,0.14)',
+                        border: '1px solid #FECACA',
+                        borderRadius: 12,
+                        fontSize: 13,
+                        color: '#DC2626',
+                        fontWeight: 600,
+                        marginBottom: 14,
+                      }}
+                    >
+                      {error}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -328,47 +553,65 @@ const AuthPage: React.FC<AuthPageProps> = ({ error, setError }) => {
                   type="submit"
                   className="btn-primary"
                   disabled={isLoading}
-                  style={{ width: '100%' }}
+                  style={{ width: '100%', height: 44, fontSize: 14.5 }}
                 >
                   {isLoading ? (
-                    <><div className="spinner" /> {isLogin ? 'Signing in...' : 'Creating account...'}</>
+                    <>
+                      <div className="spinner" style={{ borderTopColor: '#FFFFFF' }} />
+                      <span>{isLogin ? 'Signing in...' : 'Creating account...'}</span>
+                    </>
                   ) : (
-                    isLogin ? 'Sign In' : 'Create Account'
+                    <>
+                      <span>{isLogin ? 'Sign In' : 'Create Account'}</span>
+                      <ArrowRight size={16} />
+                    </>
                   )}
                 </button>
               </form>
 
-              {/* Toggle */}
-              <div style={{ marginTop: 24, textAlign: 'center', fontSize: 14, color: '#64748b' }}>
+              <div style={{ marginTop: 22, textAlign: 'center', fontSize: 13.5, color: 'var(--text-secondary)' }}>
                 {isLogin ? (
-                  <span>
-                    Don't have an account?{' '}
+                  <>
+                    Don&apos;t have an account?{' '}
                     <button
+                      type="button"
                       onClick={() => switchMode(false)}
-                      style={{ background: 'none', border: 'none', color: '#06b6d4', fontWeight: 600, cursor: 'pointer', fontSize: 14 }}
+                      style={{ background: 'none', border: 'none', color: 'var(--accent)', fontWeight: 700, cursor: 'pointer', fontSize: 13.5 }}
                     >
                       Sign up free
                     </button>
-                  </span>
+                  </>
                 ) : (
-                  <span>
+                  <>
                     Already have an account?{' '}
                     <button
+                      type="button"
                       onClick={() => switchMode(true)}
-                      style={{ background: 'none', border: 'none', color: '#06b6d4', fontWeight: 600, cursor: 'pointer', fontSize: 14 }}
+                      style={{ background: 'none', border: 'none', color: 'var(--accent)', fontWeight: 700, cursor: 'pointer', fontSize: 13.5 }}
                     >
                       Sign in
                     </button>
-                  </span>
+                  </>
                 )}
               </div>
 
-              {/* Note about Google auth */}
-              {!isLogin && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ marginTop: 20, padding: '10px 14px', background: 'rgba(6,182,212,0.06)', border: '1px solid rgba(6,182,212,0.15)', borderRadius: 8, fontSize: 12, color: '#64748b', lineHeight: 1.5 }}>
-                  💡 After signing up, you'll complete a quick health profile setup to personalize your AQI alerts.
-                </motion.div>
-              )}
+              <div
+                style={{
+                  marginTop: 20,
+                  padding: '12px 14px',
+                  borderRadius: 12,
+                  background: 'var(--bg-muted)',
+                  border: '1px solid var(--border)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  fontSize: 12,
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <ShieldCheck size={16} style={{ color: '#10B981', flexShrink: 0 }} />
+                <span>Personalized AQI alerts adapt to asthma, allergies & daily walk timings.</span>
+              </div>
             </motion.div>
           </AnimatePresence>
         </div>

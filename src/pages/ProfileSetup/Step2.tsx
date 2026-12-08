@@ -1,5 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { ArrowLeft, Check } from 'lucide-react';
+import { useTheme } from '../../hooks/useTheme';
 
 type Step2Props = {
   morningWalk: string; setMorningWalk: (val: string) => void;
@@ -15,42 +17,38 @@ type Step2Props = {
   isLoading: boolean;
 };
 
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  background: '#111827',
-  border: '1px solid #1e293b',
-  borderRadius: 10,
-  padding: '12px 14px',
-  color: '#f1f5f9',
-  fontSize: 14,
-  outline: 'none',
-  fontFamily: 'Inter, sans-serif',
-  boxSizing: 'border-box',
-  marginTop: 6,
-};
-
 const labelStyle: React.CSSProperties = {
   display: 'block',
   fontSize: 13,
   fontWeight: 600,
-  color: '#94a3b8',
-  marginBottom: 6,
+  color: 'var(--text-primary)',
+  marginBottom: 8,
 };
 
-const RadioOption = ({ label, selected, onClick }: { label: string; selected: boolean; onClick: () => void }) => (
+const RadioOption = ({
+  label,
+  selected,
+  onClick,
+  isLight,
+}: {
+  label: string;
+  selected: boolean;
+  onClick: () => void;
+  isLight: boolean;
+}) => (
   <button
     type="button"
     onClick={onClick}
     style={{
-      padding: '8px 16px',
-      borderRadius: 8,
-      border: selected ? '1px solid #06b6d4' : '1px solid #1e293b',
-      background: selected ? 'rgba(6,182,212,0.15)' : '#111827',
-      color: selected ? '#06b6d4' : '#94a3b8',
+      padding: '8px 18px',
+      borderRadius: 10,
+      border: selected ? '1px solid var(--accent)' : '1px solid var(--border)',
+      background: selected ? (isLight ? '#EFF6FF' : 'rgba(59,130,246,0.16)') : 'var(--bg-hover)',
+      color: selected ? 'var(--accent)' : 'var(--text-secondary)',
       fontWeight: selected ? 700 : 500,
       fontSize: 13,
       cursor: 'pointer',
-      fontFamily: 'Inter, sans-serif',
+      fontFamily: 'inherit',
       transition: 'all 0.15s',
     }}
   >
@@ -59,91 +57,92 @@ const RadioOption = ({ label, selected, onClick }: { label: string; selected: bo
 );
 
 const Step2: React.FC<Step2Props> = (props) => {
+  const { isLight } = useTheme();
   const {
     morningWalk, setMorningWalk, morningWalkTime, setMorningWalkTime,
     eveningWalk, setEveningWalk, eveningWalkTime, setEveningWalkTime,
     sensitiveToDust, setSensitiveToDust, commuteMode, setCommuteMode,
     indoorAirPurifier, setIndoorAirPurifier, travelFrequency, setTravelFrequency,
-    prevStep, handleSave, isLoading
+    prevStep, handleSave, isLoading,
   } = props;
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: 16 }}
+      initial={{ opacity: 0, x: 12 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -16 }}
-      transition={{ duration: 0.3 }}
+      exit={{ opacity: 0, x: -12 }}
+      transition={{ duration: 0.25 }}
     >
-      <div style={{ marginBottom: 24 }}>
-        <h3 style={{ fontSize: 20, fontWeight: 800, color: '#f1f5f9', marginBottom: 4, letterSpacing: '-0.02em' }}>
+      <div style={{ marginBottom: 20 }}>
+        <h3 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
           Lifestyle & Habits
         </h3>
-        <p style={{ fontSize: 13, color: '#64748b' }}>
-          These details train our AI engine to generate personalized health advisories.
+        <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0 }}>
+          These habits calibrate your daily exposure & respiratory alert thresholds.
         </p>
       </div>
 
-      <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        {/* Morning Walk */}
+      <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div>
           <label style={labelStyle}>Do you go for a morning walk or outdoor jog?</label>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <RadioOption label="Yes" selected={morningWalk === 'Yes'} onClick={() => setMorningWalk('Yes')} />
-            <RadioOption label="No" selected={morningWalk === 'No'} onClick={() => { setMorningWalk('No'); setMorningWalkTime(''); }} />
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <RadioOption isLight={isLight} label="Yes" selected={morningWalk === 'Yes'} onClick={() => setMorningWalk('Yes')} />
+            <RadioOption isLight={isLight} label="No" selected={morningWalk === 'No'} onClick={() => { setMorningWalk('No'); setMorningWalkTime(''); }} />
             {morningWalk === 'Yes' && (
               <input
                 type="time"
+                className="input-clean"
                 value={morningWalkTime}
                 onChange={(e) => setMorningWalkTime(e.target.value)}
-                style={{ ...inputStyle, width: 140, marginTop: 0 }}
+                style={{ width: 140 }}
               />
             )}
           </div>
         </div>
 
-        {/* Evening Walk */}
         <div>
           <label style={labelStyle}>Do you go for an evening walk or outdoor activity?</label>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <RadioOption label="Yes" selected={eveningWalk === 'Yes'} onClick={() => setEveningWalk('Yes')} />
-            <RadioOption label="No" selected={eveningWalk === 'No'} onClick={() => { setEveningWalk('No'); setEveningWalkTime(''); }} />
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <RadioOption isLight={isLight} label="Yes" selected={eveningWalk === 'Yes'} onClick={() => setEveningWalk('Yes')} />
+            <RadioOption isLight={isLight} label="No" selected={eveningWalk === 'No'} onClick={() => { setEveningWalk('No'); setEveningWalkTime(''); }} />
             {eveningWalk === 'Yes' && (
               <input
                 type="time"
+                className="input-clean"
                 value={eveningWalkTime}
                 onChange={(e) => setEveningWalkTime(e.target.value)}
-                style={{ ...inputStyle, width: 140, marginTop: 0 }}
+                style={{ width: 140 }}
               />
             )}
           </div>
         </div>
 
-        {/* Dust Sensitivity */}
-        <div>
-          <label style={labelStyle}>Are you sensitive to dust, smoke, or traffic fumes?</label>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <RadioOption label="Yes" selected={sensitiveToDust === 'Yes'} onClick={() => setSensitiveToDust('Yes')} />
-            <RadioOption label="No" selected={sensitiveToDust === 'No'} onClick={() => setSensitiveToDust('No')} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label style={labelStyle}>Sensitive to dust or fumes?</label>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <RadioOption isLight={isLight} label="Yes" selected={sensitiveToDust === 'Yes'} onClick={() => setSensitiveToDust('Yes')} />
+              <RadioOption isLight={isLight} label="No" selected={sensitiveToDust === 'No'} onClick={() => setSensitiveToDust('No')} />
+            </div>
+          </div>
+
+          <div>
+            <label style={labelStyle}>Indoor air purifier?</label>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <RadioOption isLight={isLight} label="Yes" selected={indoorAirPurifier === 'Yes'} onClick={() => setIndoorAirPurifier('Yes')} />
+              <RadioOption isLight={isLight} label="No" selected={indoorAirPurifier === 'No'} onClick={() => setIndoorAirPurifier('No')} />
+            </div>
           </div>
         </div>
 
-        {/* Air Purifier */}
-        <div>
-          <label style={labelStyle}>Do you use an indoor air purifier at home?</label>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <RadioOption label="Yes" selected={indoorAirPurifier === 'Yes'} onClick={() => setIndoorAirPurifier('Yes')} />
-            <RadioOption label="No" selected={indoorAirPurifier === 'No'} onClick={() => setIndoorAirPurifier('No')} />
-          </div>
-        </div>
-
-        {/* Commute Mode */}
         <div>
           <label htmlFor="commute" style={labelStyle}>Primary Mode of Daily Commute</label>
           <select
             id="commute"
+            className="input-clean"
             value={commuteMode}
             onChange={(e) => setCommuteMode(e.target.value)}
-            style={{ ...inputStyle, cursor: 'pointer' }}
+            style={{ cursor: 'pointer' }}
           >
             <option value="Work from Home">Work from Home / Remote</option>
             <option value="Personal Car">Personal Car (AC)</option>
@@ -153,14 +152,14 @@ const Step2: React.FC<Step2Props> = (props) => {
           </select>
         </div>
 
-        {/* Travel Frequency */}
         <div>
           <label htmlFor="travel" style={labelStyle}>How often do you travel between cities?</label>
           <select
             id="travel"
+            className="input-clean"
             value={travelFrequency}
             onChange={(e) => setTravelFrequency(e.target.value)}
-            style={{ ...inputStyle, cursor: 'pointer' }}
+            style={{ cursor: 'pointer' }}
           >
             <option value="Rarely">Rarely (Occasional)</option>
             <option value="Monthly">Monthly</option>
@@ -168,45 +167,14 @@ const Step2: React.FC<Step2Props> = (props) => {
           </select>
         </div>
 
-        {/* Action Buttons */}
-        <div style={{ display: 'flex', gap: 12, paddingTop: 12 }}>
-          <button
-            type="button"
-            onClick={prevStep}
-            style={{
-              padding: '14px 20px',
-              background: 'transparent',
-              border: '1px solid #1e293b',
-              borderRadius: 10,
-              color: '#94a3b8',
-              fontWeight: 600,
-              fontSize: 14,
-              cursor: 'pointer',
-              fontFamily: 'Inter, sans-serif',
-            }}
-          >
-            ← Back
+        <div style={{ display: 'flex', gap: 10, paddingTop: 8 }}>
+          <button type="button" onClick={prevStep} className="btn-secondary" style={{ height: 46 }}>
+            <ArrowLeft size={15} />
+            <span>Back</span>
           </button>
-          <button
-            type="submit"
-            disabled={isLoading}
-            style={{
-              flex: 1,
-              padding: '14px 20px',
-              background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
-              border: 'none',
-              borderRadius: 10,
-              color: 'white',
-              fontWeight: 700,
-              fontSize: 15,
-              cursor: isLoading ? 'not-allowed' : 'pointer',
-              opacity: isLoading ? 0.7 : 1,
-              boxShadow: '0 8px 24px rgba(6,182,212,0.3)',
-              fontFamily: 'Inter, sans-serif',
-              transition: 'all 0.2s',
-            }}
-          >
-            {isLoading ? 'Saving Profile...' : 'Complete Setup & Open Dashboard ✨'}
+          <button type="submit" disabled={isLoading} className="btn-primary" style={{ flex: 1, height: 46 }}>
+            <Check size={16} />
+            <span>{isLoading ? 'Saving Profile...' : 'Complete Setup & Open Dashboard'}</span>
           </button>
         </div>
       </form>
